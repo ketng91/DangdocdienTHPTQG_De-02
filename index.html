@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đọc điền THPTQG</title>
+
+<style>
+
+#homeBtn {
+  font-size: 26px;
+  text-decoration: none;
+  margin-right: 10px;
+  color: #fff;
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  transition: 0.25s;
+}
+
+#homeBtn:hover {
+  color: #ffd700;
+  cursor: pointer;
+}
+
+
+
+body {font-family: Arial, sans-serif;margin:0;background:#f5f5f5;}
+header {background:#213C51;color:#fff;padding:10px;text-align:center;}
+#timer {font-size:20px;margin-top:5px;}
+
+.container {width:90%;max-width:900px;margin:20px auto;background:#fff;
+  padding:20px;border-radius:8px;box-shadow:0 0 8px rgba(0,0,0,0.1);}
+
+.exercise-title {font-size:22px;margin-bottom:15px;font-weight:bold;color:#333;}
+
+.reading-box{
+  border:1px solid #ccc;
+  padding:10px;
+  height:300px;
+  overflow-y:auto;
+  border-radius:6px;
+  background:#fafafa;
+  margin-bottom:10px;
+  font-size:20px;
+}
+.questions-box{
+border:1px solid #ccc;padding:10px;height:180px;overflow-y:auto;
+  border-radius:6px;background:#ECF4E8;margin-bottom:10px;  font-size:20px;
+}
+
+.question{margin-bottom:12px;}
+#questions label {display:block;margin:6px 0 6px 10px;line-height:1.4;}
+.result-box{border:1px solid #aaa;background:#eef;padding:12px;margin-top:12px;
+  border-radius:6px;white-space:pre-line;}
+
+.buttons {
+  text-align: left;
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.buttons .right { margin-left: auto; }
+
+/* Nút + hover */
+button {
+  font-size: 18px;
+  padding: 10px 18px;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+button:hover { background-color:#e0e0e0; cursor:pointer;}
+
+.pagination{text-align:center;margin-top:15px;}
+.pagination button{padding:6px 12px;margin:2px;}
+
+.modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);
+  display:none;justify-content:center;align-items:center;}
+.modal-content{
+ background:#fff;padding:18px;border-radius:6px;text-align:center;width:280px;
+ box-shadow:0 0 8px rgba(0,0,0,.3);}
+.modal button{margin:5px;padding:6px 14px;}
+
+.center{text-align:center;}
+
+
+
+.highlight {
+  background: yellow;
+}
+/* Menu highlight nhỏ gọn */
+#textMenu {
+  position: absolute;
+  display: none;
+  background: #fff;
+  border: 1px solid #555;
+  padding: 4px 6px;
+  border-radius: 4px;
+  box-shadow: 0 0 5px rgba(0,0,0,.25);
+  z-index: 999;
+}
+
+/* Nút nhỏ */
+#textMenu button {
+  font-size: 12px;
+  padding: 2px 6px;
+  margin: 2px 0;
+  border: none;
+  background: #e8e8e8;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#textMenu button:hover {
+  background: #d6d6d6;
+}
+
+
+#noteBox {
+  width: 90%;
+  height: 120px;
+  margin-top: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 22px;
+  color: #F63049;
+font-family: "Arial", sans-serif;
+  background: #fffef7;
+  resize: vertical;
+}
+#noteBox:focus {
+  outline: none;
+  border-color: #4a90e2;
+  background: #fff;
+}
+
+
+
+</style>
+</head>
+
+<body>
+<header>
+<a id="homeBtn" href="https://ketng91.github.io/khoathpt/">🏠</a>
+
+  <h2>Luyện đọc điền THPTQG - Lớp Anh thầy Kết | Đề 02: KSCL Bắc Ninh (Đợt 1) 2026 </h2>
+  <div id="timer">00:00</div>
+</header>
+
+<!-- Menu highlight -->
+<div id="textMenu" class="menu">
+  <button onclick="applyHighlight()">Highlight</button>
+  <button onclick="removeHighlight()">Remove</button>
+</div>
+
+<div class="container">
+  <div class="exercise-title" id="title">Test 1</div>
+  <div class="reading-box" id="reading"></div>
+  <div class="questions-box" id="questions"></div>
+
+  <div id="resultArea"></div>
+
+  <div class="buttons">
+    <button onclick="prevQ()">Back</button>
+    <button onclick="nextQ()">Next</button>
+    <button class="right" onclick="openConfirm()">Submit</button>
+  </div>
+
+  <div class="pagination" id="pagination"></div>
+
+<textarea id="noteBox" placeholder="Ghi chú khi làm bài..."></textarea>
+
+</div>
+
+<!-- modal -->
+<div class="modal" id="confirmBox">
+  <div class="modal-content">
+    <p>Bạn muốn nộp bài?</p>
+    <button onclick="submitTest()">Yes</button>
+    <button onclick="closeConfirm()">No</button>
+  </div>
+</div>
+
+<script>
+// TIMER
+// TIMER
+let sec = 0;
+let timerInterval = setInterval(() => {
+  sec++;
+  let m = Math.floor(sec / 60),
+      s = sec % 60;
+  document.getElementById('timer').innerText =
+    (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+}, 1000);
+
+// DATA có explain
+const exercises={
+1:{
+passage:`<h4 <b>Zero-Waste Wardrobes: Fashion That Regenerates The Earth</b> </h4>
+Our beautiful (6)_________ natural fabrics always come from sustainable natural sources. The (7)_________ truly helps our beautiful green planet every day.
+We proudly sell quality products (8)_________ are made from organic materials in our stores. We happily bring eco-friendly clothes (9)_________ you at affordable prices every season.
+You should (10)_________ up with the times by choosing sustainable fashion options for your everyday wardrobe needs. We strongly want (11)_________ colorful zero-waste clothing for everyone in our community.`,
+questions:[
+  {
+    "q": "Question 6:",
+    "options": ["recyclability", "recycle", "recycled", "recyclable"],
+    "answer": 2,
+    "explain": "Ở đây cần một tính từ để bổ nghĩa cho 'natural fabrics'. 'Recycled' (được tái chế) là tính từ chỉ trạng thái của vật liệu. Cụm: 'recycled natural fabrics' (vải tự nhiên được tái chế)."
+  },
+  {
+    "q": "Question 7:",
+    "options": ["fashion sustainable industry", "sustainable fashion industry", "industry fashion sustainable", "sustainable industry fashion"],
+    "answer": 1,
+    "explain": "Trật tự từ trong cụm danh từ: Tính từ (sustainable) + Danh từ chính (fashion industry). Cụm 'sustainable fashion industry' có nghĩa là 'ngành công nghiệp thời trang bền vững'."
+  },
+  {
+    "q": "Question 8:",
+    "options": ["which", "where", "what", "who"],
+    "answer": 0,
+    "explain": "Sử dụng đại từ quan hệ 'which' để thay thế cho danh từ chỉ vật phía trước là 'quality products'. 'Where' dùng cho nơi chốn, 'who' cho người."
+  },
+  {
+    "q": "Question 9:",
+    "options": ["out", "with", "to", "at"],
+    "answer": 2,
+    "explain": "Cấu trúc: 'bring something to somebody' (mang cái gì đó đến cho ai đó). Ở đây là mang quần áo thân thiện với môi trường đến cho bạn."
+  },
+  {
+    "q": "Question 10:",
+    "options": ["keep", "make", "talk", "say"],
+    "answer": 0,
+    "explain": "Cụm động từ (Phrasal verb): 'keep up with' có nghĩa là theo kịp/bắt kịp với cái gì đó (thời đại, xu hướng)."
+  },
+  {
+    "q": "Question 11:",
+    "options": ["creating", "create", "to create", "to creating"],
+    "answer": 2,
+    "explain": "Cấu trúc động từ: 'want + to-infinitive' (muốn làm gì). Vì vậy chọn 'to create'."
+  }
+
+]},
+2:{
+passage:`<h4 <b>ECO – FRIENDLY HOME SOLUTIONS: BUILD A GREENER FUTURE TODAY!</b> </h4>
+Let’s take action and make our homes more eco – friendly to contribute to a better future for the planet. 
+Here are some important facts and figures:
+• Did you know that synthetic chemicals used in farming have harmed countless insects and animals? (30) ___________, we throw away 80 million cans every day and 45,000 tonnes of plastic packaging each year. This waste kills nearly one million seabirds annually.
+Positive Actions You Can Take:
+• Buy and (31) ___________ fresh, organic food produced locally. This reduces the need for long – distance food transport, which in turn cuts down on pollution and greenhouse gas emissions.
+• Don’t always buy food that comes in cans or plastic packaging. The other option is to make your own meals, which helps reduce (32) ___________ amount of rubbish you produce and saves you money.
+• (33) ___________ packaging wherever possible. Separate paper, plastic, and metal items for recycling. By doing so, we help reduce the waste that ends up in landfills.
+Other Ways to Make a Difference at Home:
+• Use energy – efficient appliances. These (34) ___________ help reduce your electricity consumption and (35) ___________ the amount of energy used by the grid.
+• Install water – saving devices. These help you use less water while taking showers, washing dishes, or even watering the plants, which conserves an essential natural resource.
+Let’s all work together to make our homes eco – friendly and reduce our environmental impact. By changing small habits, we can make a big difference for the future of the planet.`,
+
+questions:[
+  {
+    "q": "Question 30:",
+    "options": ["Therefore", "But", "Nevertheless", "Consequently"],
+    "answer": 1,
+    "explain": "Câu trước nói về tác hại của hóa chất trong nông nghiệp, câu sau nói về rác thải lon và nhựa. Dùng 'But' (Nhưng) hoặc xét về mặt logic ở đây là bổ sung thêm một sự thật đáng buồn khác, tuy nhiên trong các phương án thì 'But' dùng để chuyển tiếp ý kiến đối lập hoặc bổ sung khía cạnh khác của vấn đề ô nhiễm."
+  },
+  {
+    "q": "Question 31:",
+    "options": ["purchase", "devour", "ingest", "consume"],
+    "answer": 3,
+    "explain": "Cụm từ 'Buy and consume' (Mua và tiêu thụ). 'Consume' là từ chuyên dụng để nói về việc sử dụng thực phẩm hoặc năng lượng nói chung."
+  },
+  {
+    "q": "Question 32:",
+    "options": ["a", "the", "an", "no article"],
+    "answer": 1,
+    "explain": "Cấu trúc 'the amount of + danh từ không đếm được'. Ở đây xác định lượng rác cụ thể mà bạn thải ra nên dùng mạo từ 'the'."
+  },
+  {
+    "q": "Question 33:",
+    "options": ["Refill", "Reuse", "Recycle", "Reduce"],
+    "answer": 1,
+    "explain": "Dựa vào ngữ cảnh 'wherever possible' và việc phân loại để tái chế ở câu sau, hành động 'Reuse' (Tái sử dụng) bao bì là hành động thiết thực nhất được khuyến khích trước khi đem đi tái chế."
+  },
+  {
+    "q": "Question 34:",
+    "options": ["devices", "machines", "appliances", "equipment"],
+    "answer": 0,
+    "explain": "Từ 'devices' (thiết bị) dùng để thay thế cho 'energy-efficient appliances' đã nhắc ở câu trước để tránh lặp từ, hoặc ám chỉ các thiết bị điện tử nói chung."
+  },
+  {
+    "q": "Question 35:",
+    "options": ["cut down on", "run out of", "face up to", "put up with"],
+    "answer": 0,
+    "explain": "Cụm động từ 'cut down on' có nghĩa là cắt giảm (lượng năng lượng tiêu thụ). Các từ còn lại: 'run out of' (hết), 'face up to' (đối mặt), 'put up with' (chịu đựng)."
+  }
+]},
+3:{
+passage:`Nellie Bly was an American journalist, (1) ______. She also made the fastest trip around the world.
+She was born in 1864 in Pennsylvania, the United States. Her parents named her Elizabeth Jane Cochran. She started her career in 1885 after writing an angry response to an article called What Girls Are Good For in the Pittsburgh Dispatch. They were impressed and gave her a job. (2) ______, and that they should have better opportunities. She then used the name Nellie Bly for the rest of her career.
+After leaving the Pittsburgh Dispatch, (3) ______. She finally got a job at the New York World by agreeing to pretend to be mentally unwell to investigate a mental asylum. Her report exposed the asylum’s conditions, and it was forced to improve its patient care. During her career, she wrote about many difficult issues, and most of them are in support of women’s lives.
+In 1889, inspired by Jules Verne’s novel Around the World in Eighty Days, she took a trip around the world. The idea (4) ______ because “no one but a man can do this”, but finally her editor agreed. She traveled alone for most of it, an unusual thing for women to do at the time. She actually met Jules Verne in France and completed the trip after 72 days, setting a world record.
+In her later years, Nellie Bly returned to journalism. She wrote reports about World War I and problems that impacted women. Nellie Bly died in 1922 at the age of 57. (5) ______.`,
+questions:[
+  {
+    "q": "Question 1:",
+    "options": [
+      "that got her investigative reporting best known",
+      "best known for her investigative reporting",
+      "having been known best for her investigative reporting",
+      "of whom investigative reporting was known best"
+    ],
+    "answer": 1,
+    "explain": "Sử dụng cấu trúc rút gọn mệnh đề quan hệ (tính từ/quá khứ phân từ đứng sau danh từ để bổ nghĩa). 'Best known for' là cụm từ phổ biến nhất để chỉ việc ai đó nổi tiếng vì điều gì."
+  },
+  {
+    "q": "Question 2:",
+    "options": [
+      "Her first article, in which she claimed that not every woman was required to marry",
+      "It is her first article that said being married was unnecessary for all woman",
+      "In her first article, she argued that not all women needed to get married",
+      "That marriage was not necessary for every women was stated in her first article"
+    ],
+    "answer": 2,
+    "explain": "Câu này cần một cấu trúc hoàn chỉnh phù hợp với ngữ cảnh tiếp nối: 'They were impressed and gave her a job. In her first article, she argued...' (Họ ấn tượng và giao việc cho bà. Trong bài báo đầu tiên, bà lập luận rằng...)."
+  },
+  {
+    "q": "Question 3:",
+    "options": [
+      "newspapers refused to employ a woman so Nellie was turned down for jobs",
+      "Nellie was rejected from jobs because newspapers wouldn't hire a woman",
+      "female employees weren't accepted, therefore Nellie couldn't get jobs",
+      "job opportunities were denied for Nellie as newspapers didn't want to hire women"
+    ],
+    "answer": 1,
+    "explain": "Cấu trúc câu này cần sự logic về chủ ngữ. Sau cụm 'After leaving the Pittsburgh Dispatch', chủ ngữ chính nên là 'Nellie' để câu văn mạch lạc. Phương án B là lựa chọn tự nhiên và đúng ngữ pháp nhất."
+  },
+  {
+    "q": "Question 4:",
+    "options": [
+      "with an initial rejection from her newspaper",
+      "was rejected by her newspaper at first",
+      "initially rejected by her newspaper",
+      "first rejected her an agreement from her newspaper"
+    ],
+    "answer": 1,
+    "explain": "Câu cần một động từ chính để hoàn thiện mệnh đề: 'The idea was rejected by her newspaper at first' (Ý tưởng ban đầu bị tòa soạn từ chối)."
+  },
+  {
+    "q": "Question 5:",
+    "options": [
+      "Her life has inspired dozens of movies, TV series, and books",
+      "Such was her life that has inspired dozens of movies, TV series, and books",
+      "Based on her life, dozens of movies, TV series, and books got an inspiration",
+      "After her death, dozens of movies, TV series, and books have been inspired"
+    ],
+    "answer": 0,
+    "explain": "Đây là câu kết thúc bài viết, tóm tắt tầm ảnh hưởng của bà. Phương án A ngắn gọn, súc tích và đúng cấu trúc 'Subject + Verb + Object' nhất."
+  }
+]},
+
+
+
+};
+// STATE
+let currentTest=1,currentQuestionIndex=0;
+let savedAnswers={}; // lưu kiểu { "1-0":2 , "1-1":1 , "2-3":0 }
+
+function loadTest(num){
+ currentTest=num;
+document.getElementById('title').innerText=
+'Read the following text and mark the letter A, B, C or D to indicate the option that best fits each of the numbered blanks';
+
+ document.getElementById('resultArea').innerHTML='';
+ currentQuestionIndex=0;
+ document.getElementById('reading').innerHTML = exercises[num].passage.replace(/\n/g,'<br>');
+ renderQuestions(); renderPagination();
+}
+
+function renderQuestions(){
+ const q=exercises[currentTest].questions[currentQuestionIndex];
+ let key=currentTest+'-'+currentQuestionIndex;
+ let html='<div class="question">'+(currentQuestionIndex+1)+'. '+ q.q +'</div>';
+
+ q.options.forEach((opt,i)=>{
+   const checked = savedAnswers[key]==i ? 'checked' : '';
+   html+=`<label><input type="radio" name="q${currentQuestionIndex}"
+    value="${i}" ${checked} onclick="saveAnswer(${i})"> ${opt}</label>`;
+ });
+
+ document.getElementById('questions').innerHTML=html;
+}
+
+function saveAnswer(v){
+ savedAnswers[currentTest+'-'+currentQuestionIndex]=v;
+}
+
+function nextQ(){
+ if(currentQuestionIndex < exercises[currentTest].questions.length-1){
+   currentQuestionIndex++;
+   renderQuestions();
+ }
+}
+function prevQ(){
+ if(currentQuestionIndex>0){
+   currentQuestionIndex--;
+   renderQuestions();
+ }
+}
+
+function renderPagination(){
+ let h='';
+ for(let k in exercises)
+   h+=`<button onclick="loadTest(${k})">Passage ${k}</button>`;
+ document.getElementById('pagination').innerHTML=h;
+}
+
+// Confirm box
+function openConfirm(){document.getElementById('confirmBox').style.display='flex';}
+function closeConfirm(){document.getElementById('confirmBox').style.display='none';}
+
+// SUBMIT
+function submitTest(){
+ closeConfirm();
+ const qs=exercises[currentTest].questions;
+ let correct=0,txt='';
+
+ for(let i=0;i<qs.length;i++){
+   let key=currentTest+'-'+i;
+   let chosen=savedAnswers[key];
+   let ok=chosen==qs[i].answer;
+   if(ok) correct++;
+   txt+=`${i+1}. ${qs[i].q}
+Your answer: ${chosen!=null?qs[i].options[chosen]:'(no answer)'}
+Correct answer: ${qs[i].options[qs[i].answer]}
+${ok?'✓ Correct':'✗ Wrong'}
+Giải thích: ${qs[i].explain}\n\n`;
+ }
+
+ document.getElementById('resultArea').innerHTML=
+ `<div class="result-box">Kết quả: ${correct}/${qs.length}\n\n${txt}</div>`;
+}
+
+let selectedRange = null;
+
+// Hiện menu khi chọn chữ hoặc click highlight
+document.addEventListener('mouseup', function(e) {
+  const sel = window.getSelection();
+
+  // Nếu click vào chữ đã highlight
+  if (e.target.classList.contains('highlight')) {
+    selectedRange = null;
+    showMenu(e.pageX, e.pageY);
+    selectedRange = e.target;
+    return;
+  }
+
+  // Nếu không select gì thì đóng menu
+  if (!sel.toString().trim()) {
+    hideMenu();
+    return;
+  }
+
+  selectedRange = sel.getRangeAt(0);
+  showMenu(e.pageX, e.pageY);
+});
+
+// Highlight
+function applyHighlight() {
+  if (!selectedRange) return;
+
+  // Nếu click highlight đang tồn tại → bỏ highlight trước rồi tô lại
+  if (selectedRange instanceof HTMLElement && selectedRange.classList.contains('highlight')) {
+    removeHighlight();
+    return;
+  }
+
+  const span = document.createElement('span');
+  span.className = 'highlight';
+  span.appendChild(selectedRange.extractContents());
+  selectedRange.insertNode(span);
+
+  selectedRange = null;
+  hideMenu();
+}
+
+// Remove highlight
+function removeHighlight() {
+  if (!selectedRange) return;
+
+  if (selectedRange instanceof HTMLElement && selectedRange.classList.contains('highlight')) {
+    const parent = selectedRange.parentNode;
+    while (selectedRange.firstChild) {
+      parent.insertBefore(selectedRange.firstChild, selectedRange);
+    }
+    parent.removeChild(selectedRange);
+  }
+  selectedRange = null;
+  hideMenu();
+}
+
+// menu show/hide
+function showMenu(x, y) {
+  const box = document.getElementById('textMenu');
+  box.style.left = x + 'px';
+  box.style.top = y + 'px';
+  box.style.display = 'block';
+}
+function hideMenu() {
+  document.getElementById('textMenu').style.display = 'none';
+}
+
+
+
+window.onload=()=>loadTest(1);
+</script>
+
+
+
+</body>
+</html>
